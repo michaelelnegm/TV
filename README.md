@@ -1,94 +1,59 @@
-# ريموت الشاشة على الموبايل — v1.1
+# TV Remote
 
-ريموت لشاشتك الذكية من موبايلك، على نفس الواي فاي. بتفتح صفحة في المتصفح
-وتدوس على الأزرار والشاشة تنفذ: صوت، قنوات، تطبيقات، مداخل، ولقطة من الشاشة
-(LG بس).
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux-blue)
+![Network](https://img.shields.io/badge/network-LAN%20only-orange)
 
-بيشتغل مع: **LG webOS** (كل حاجة)، و**Samsung Tizen 2016+** و**Roku**
-(الأزرار والتطبيقات — لسه متجربوش على شاشة حقيقية).
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=D9A441&width=435&lines=Control+your+TV+from+your+phone;LG+webOS+%E2%80%A2+Samsung+Tizen+%E2%80%A2+Roku;Zero+dependencies)](https://git.io/typing-svg)
 
-في الإصدار 1.1: شكل جديد خالص وحركات في كل حتة — الأزرار بتصغّر لما تدوس
-عليها، وزرار التشغيل بينوّر دهبي لما الشاشة تبقى شغالة، وفقاعة بتطلع باسم
-القناة لما تغيّرها، وبيبان الرقم بتاع الصوت وانت بتحرّك السلايدر.
+![TV Remote](assets/banner.svg)
 
-## هتحتاج إيه
+Control your smart TV from your phone or computer over your home Wi-Fi. No app install, no account, no dependencies — open a page in the browser and tap. Current version: **v1.2**.
 
-- موبايل أندرويد عليه تطبيق **Termux** — نزّله من **F-Droid**، مش من متجر
-  جوجل (النسخة اللي هناك قديمة).
-- الشاشة والموبايل على **نفس الواي فاي**.
-- الملف ده مفكوك على الموبايل.
+## Features
 
-## التركيب على الموبايل (مرة واحدة بس)
+- **LG webOS** — full control: keys, volume, apps, inputs, channels, screenshot, on-screen messages
+- **Samsung Tizen (2016+)** and **Roku** — keys and apps
+- Automatic TV discovery (SSDP + port scan) and one-time on-TV pairing
+- Bilingual interface — Arabic / English toggle, saved per device
+- Animated, touch-first remote UI that works offline on your LAN
+- Zero dependencies — one Node.js file
 
-افتح Termux واكتب الأوامر دي سطر سطر:
+## Quick Start
+
+**Windows** (PowerShell)
+
+```powershell
+# Install Node.js from https://nodejs.org, then:
+node server.js
+```
+
+**Linux**
+
+```sh
+# Install Node.js (e.g. sudo apt install nodejs), then:
+node server.js
+```
+
+**Termux** (Android, from F-Droid)
 
 ```sh
 pkg install nodejs -y
-```
-
-بعدها روح لمكان الملفات (مثلاً لو فككتها في التنزيلات):
-
-```sh
-cd ~/storage/downloads/tv-remote
 node server.js
 ```
 
-هيطلع لك سطرين فيهم العنوان — افتحه من متصفح الموبايل:
+Then open **http://localhost:8080** in any browser on the same Wi-Fi.
 
-- من الموبايل نفسه: `http://localhost:8080`
-- أو من أي موبايل أو كمبيوتر تاني على نفس الواي فاي: `http://192.168.1.5:8080`
-  (الرقم هيطلع لك في السطر التاني — ده عنوان موبايلك على الواي فاي).
+First run: tap **Find TV**, pick your TV, tap **Connect**, and press **Accept** on the TV itself when prompted. The pairing key is saved — approval is a one-time step.
 
-> ملحوظة: السيرفر لازم يفضل شغال طول ما انت بتستخدم الريموت.
-> لو قفلت Termux أو الموبايل نام، الريموت هيقف — شغّله تاني بـ `node server.js`.
+## Security
 
-## أول مرة: الاقتران بالشاشة
+LAN-only by design. The server has no password because every device on your home Wi-Fi is trusted. **Never port-forward it and never expose it to the internet** — anyone who can reach it can control your TV.
 
-1. شغّل الشاشة واتأكد إنها على نفس الواي فاي.
-2. افتح صفحة الريموت ودوس **"ابحث عن الشاشة"** — استنى نص دقيقة لحد ما تظهر.
-3. اختار شاشتك من القايمة ودوس **"اتصل بالشاشة دي"**.
-4. **هتطلع رسالة على الشاشة نفسها** بتسألك توافق على الاتصال — دوس
-   **"قبول" / "سماح"** بالريموت العادي. دي مرة واحدة بس، بعدها الريموت ده
-   هيشتغل على طول.
-5. لو الرسالة مظهرتش، اتأكد إن الشاشة شغالة وإنها على نفس الواي فاي، ودوس
-   "اتصل" تاني.
+## Known limitations
 
-## الاستخدام
-
-- **أزرار الصوت والقنوات والأسهم والأرقام:** بتدوس عليها زي الريموت العادي.
-- **التطبيقات:** دوس على اسم التطبيق يفتح على الشاشة.
-- **المداخل:** (LG بس) دوس على المدخل يتنقل له.
-- **القنوات:** (LG بس) دوّر بالاسم ودوس على القناة تفتح.
-- **لقطة من الشاشة:** (LG بس) دوس "حدّث اللقطة" تشوف الشاشة عاملة إيه دلوقتي.
-- **ابعت رسالة:** اكتب رسالة تظهر على الشاشة (LG بس).
-
-## على الكمبيوتر بدل الموبايل
-
-نفس الخطوات على أي كمبيوتر على نفس الواي فاي: نزّل Node.js من
-https://nodejs.org، فك الملف، واكتب في الترمينال من جوه المجلد:
-
-```sh
-node server.js
-```
-
-وافتح العنوان اللي هيطلع لك من أي متصفح على نفس الشبكة.
-
-## مهم: أمان
-
-السيرفر ده **للشبكة البيتية بس**. هو بيشتغل من غير كلمة سر لأن أي حد على واي فاي
-بيتك المفروض موثوق فيه. **متعملش Port Forwarding في الراوتر ومتستضيفوش على النت
-أبدًا** — لو اتفتح على النت، أي حد في العالم يقدر يتحكم في شاشتك.
-ولو الواي فاي بتاعك بيتشارك مع ناس متعرفهومش، اقفل السيرفر لما تخلص
-(`Ctrl+C` في Termux).
-
-## حاجات معروفة
-
-- لقطة الشاشة وقايمة القنوات والمداخل والرسايل شغالة على **LG بس** — سامسونج
-  وRoku البروتوكول بتاعهم مفيهوش الحاجات دي.
-- درايفر سامسونج وRoku مكتوبين من البروتوكول العام ومش متجربين على شاشة
-  حقيقية — لو زرار مشتغلش، جرّب تاني أو قولي إيه اللي حصل.
-- شاشات Android TV / Google TV (سوني، TCL، شاومي...) مش مدعومة في النسخة دي.
-- السيرفر بيشتغل على بورت 8080؛ لو حاجة تانية شغالة عليه، شغّله كده:
-  `PORT=8081 node server.js`.
-- مفاتيح الاقتران بتتحفظ في مجلد `.tv-remote` جنب السيرفر، واختيار الشاشة
-  بيتحفظ في ملف `tv.json` — لو مسحتهم هتحتاج تقترن تاني.
+- Screenshot, channel list, inputs, and on-screen messages work on **LG** only.
+- Samsung and Roku drivers are written from their public protocols and untested on real hardware.
+- Android TV / Google TV is not supported in this version.
+- The server must keep running while you use the remote.

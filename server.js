@@ -1,12 +1,7 @@
 #!/usr/bin/env node
-// ريموت الشاشة على الموبايل — سيرفر صغير من غير أي مكتبات خارجية.
-// بيشتغل على نفس الواي فاي بتاع الشاشة وبيقدّم صفحة ريموت + واجهة أوامر.
-// الأمان: السيرفر ده للشبكة البيتية بس. متعملوش Port Forwarding في الراوتر
-// ومتستضيفوش على النت أبدًا — أي حد على نفس الواي فاي يقدر يتحكم في الشاشة.
-// بروتوكولات التحكم متاخدة من سكيل tv-connect (LG webOS / Samsung Tizen / Roku ECP).
-// الاستخدام: node server.js   (البورت 8080، أو PORT=8081 node server.js)
+
 process.emitWarning = () => {};
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'; // الشاشة بتقدّم شهادة موقعة ذاتيًا
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -15,16 +10,15 @@ const dgram = require('dgram');
 const net = require('net');
 
 const PORT = +(process.env.PORT || 8080);
-const BASE = process.env.TV_REMOTE_DIR || __dirname; // مكان ملفات الحالة (tv.json ومفاتيح الاقتران)
+const BASE = process.env.TV_REMOTE_DIR || __dirname;
 const STORE = path.join(BASE, '.tv-remote');
 const TVFILE = path.join(BASE, 'tv.json');
 const PUBLIC = path.join(__dirname, 'public');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const now = () => new Date().toLocaleTimeString('ar-EG', { hour12: false });
+const now = () => new Date().toLocaleTimeString('en-GB', { hour12: false });
 function log(method, url, status) { console.log(`[${now()}] ${method} ${url} -> ${status}`); }
 
-// الشاشة اللي اخترتها
 function loadTv() {
   try { return JSON.parse(fs.readFileSync(TVFILE, 'utf8')); } catch { return null; }
 }
@@ -41,9 +35,7 @@ function saveKey(kind, ip, key) {
 }
 function hasKey(kind, ip) { return !!readKey(kind, ip); }
 
-// حالة اقتران جارية في الخلفية (لما الشاشة تطلّع رسالة قبول على الشاشة)
 const pairing = { active: false, done: false, error: null, startedAt: 0 };
-
 
 function sendJson(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -92,7 +84,6 @@ async function fetchJson(url, ms = 4000) {
 }
 const tag = (xml, n) => { const m = xml && xml.match(new RegExp(`<${n}>([^<]*)</${n}>`, 'i')); return m ? m[1].trim() : undefined; };
 
-// البحث عن الشاشات في الشبكة
 const PORTS = {
   3000: 'lg-webos', 3001: 'lg-webos',
   8001: 'samsung-tizen', 8002: 'samsung-tizen',
@@ -232,7 +223,6 @@ async function probePorts(ip) {
   return open.sort((a, b) => a - b);
 }
 
-// LG webOS
 const LG_PERMS = ['LAUNCH', 'LAUNCH_WEBAPP', 'APP_TO_APP', 'CLOSE', 'TEST_OPEN', 'TEST_PROTECTED', 'CONTROL_AUDIO', 'CONTROL_DISPLAY',
   'CONTROL_INPUT_JOYSTICK', 'CONTROL_INPUT_MEDIA_RECORDING', 'CONTROL_INPUT_MEDIA_PLAYBACK', 'CONTROL_INPUT_TV', 'CONTROL_POWER',
   'READ_APP_STATUS', 'READ_CURRENT_CHANNEL', 'READ_INPUT_DEVICE_LIST', 'READ_NETWORK_STATE', 'READ_RUNNING_APPS', 'READ_TV_CHANNEL_LIST',
@@ -253,10 +243,10 @@ async function lgSession(ip, { waitPairing = false } = {}) {
       if (m.id !== regId) return;
       if (m.type === 'registered') { clearTimeout(to); resolve(m); }
       else if (m.type === 'error') { clearTimeout(to); reject(new Error('الشاشة رفضت الاتصال — جرّب تاني')); }
-      // رسالة فيها pairingType يعني الرسالة لسه معروضة على الشاشة — نستنى
+
     };
     ws.onerror = () => { clearTimeout(to); reject(new Error('الشاشة مش بترد — اتأكد إنها شغالة وعلى نفس الواي فاي')); };
-    ws.send(JSON.stringify({ id: regId, type: 'register', payload: { forcePairing: false, pairingType: 'PROMPT', 'client-key': key, manifest: { manifestVersion: 1, appVersion: '1.1', permissions: LG_PERMS } } }));
+    ws.send(JSON.stringify({ id: regId, type: 'register', payload: { forcePairing: false, pairingType: 'PROMPT', 'client-key': key, manifest: { manifestVersion: 1, appVersion: '1.2', permissions: LG_PERMS } } }));
   });
   const nk = reg.payload && reg.payload['client-key'];
   if (nk && nk !== key) saveKey('lg', ip, nk);
@@ -339,7 +329,6 @@ const lg = {
   },
 };
 
-// سامسونج — مكتوب من البروتوكول، مش متجرب على شاشة حقيقية
 const SAMSUNG_NAME = Buffer.from('TV Remote').toString('base64');
 
 async function samsungSession(ip, { waitPairing = false } = {}) {
@@ -400,7 +389,6 @@ const samsung = {
   },
 };
 
-// Roku — من غير اقتران
 const rokuBase = ip => `http://${ip}:8060`;
 const rokuTag = (x, n) => (x.match(new RegExp(`<${n}>([^<]*)</${n}>`)) || [])[1];
 async function rokuPost(ip, p) {
@@ -430,7 +418,6 @@ const roku = {
   async launch(ip, appId) { await rokuPost(ip, '/launch/' + encodeURIComponent(appId)); },
 };
 
-// ترجمة الأزرار حسب نوع الشاشة
 const KEYMAP = {
   LG: { UP: 'UP', DOWN: 'DOWN', LEFT: 'LEFT', RIGHT: 'RIGHT', OK: 'ENTER', BACK: 'BACK', EXIT: 'EXIT', HOME: 'HOME', MENU: 'MENU', INFO: 'INFO', PLAY: 'PLAY', PAUSE: 'PAUSE', MUTE: 'MUTE', VOLUP: 'VOLUMEUP', VOLDOWN: 'VOLUMEDOWN', CHUP: 'CHANNELUP', CHDOWN: 'CHANNELDOWN', POWER: null },
   Samsung: { UP: 'KEY_UP', DOWN: 'KEY_DOWN', LEFT: 'KEY_LEFT', RIGHT: 'KEY_RIGHT', OK: 'KEY_ENTER', BACK: 'KEY_RETURN', EXIT: 'KEY_EXIT', HOME: 'KEY_HOME', MENU: 'KEY_MENU', INFO: 'KEY_INFO', PLAY: 'KEY_PLAY', PAUSE: 'KEY_PAUSE', MUTE: 'KEY_MUTE', VOLUP: 'KEY_VOLUP', VOLDOWN: 'KEY_VOLDOWN', CHUP: 'KEY_CHUP', CHDOWN: 'KEY_CHDOWN', POWER: 'KEY_POWER' },
@@ -478,7 +465,6 @@ async function driverLaunch(tv, appId) {
   return unsupported('فتح التطبيقات مش مدعوم على النوع ده');
 }
 
-// الاقتران
 async function doPair(tv) {
   if (tv.brand === 'Roku') return { paired: true };
   if (tv.brand === 'LG') {
@@ -503,7 +489,6 @@ function isPaired(tv) {
   return false;
 }
 
-// السيرفر
 let lastDiscover = null;
 
 const server = http.createServer(async (req, res) => {
@@ -520,7 +505,6 @@ const server = http.createServer(async (req, res) => {
     }
     if (!p.startsWith('/api/')) { res.writeHead(404); res.end('not found'); done(404); return; }
 
-    // GET /api/status — حالة الاتصال الحالية
     if (method === 'GET' && p === '/api/status') {
       const tv = loadTv();
       const out = { ok: true, configured: !!tv, ip: tv?.ip || null, brand: tv?.brand || null, model: tv?.model || null, name: tv?.name || null,
@@ -528,14 +512,12 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, out); done(200); return;
     }
 
-    // GET /api/discover
     if (method === 'GET' && p === '/api/discover') {
       const r = await discoverAll();
       lastDiscover = r;
       sendJson(res, 200, { ok: true, ...r }); done(200); return;
     }
 
-    // POST /api/connect {ip}
     if (method === 'POST' && p === '/api/connect') {
       const b = await readBody(req);
       if (!isIp(b.ip)) { sendJson(res, 400, { ok: false, error: 'العنوان مش مظبوط — اختار الشاشة من البحث' }); done(400); return; }
@@ -551,7 +533,6 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, { ok: true, ...tv, paired: isPaired(tv) }); done(200); return;
     }
 
-    // POST /api/pair
     if (method === 'POST' && p === '/api/pair') {
       const tv = needTv();
       if (isPaired(tv)) { sendJson(res, 200, { ok: true, paired: true }); done(200); return; }
@@ -567,13 +548,12 @@ const server = http.createServer(async (req, res) => {
     const noPair = () => { sendJson(res, 400, { ok: false, pairing: true, error: 'الشاشة لسه محتاجة قبول — دوس "اتصل" وبعدين اقبل من الريموت' }); done(400); };
     const needPair = (brand) => (brand === 'LG' && !hasKey('lg', tv.ip)) || (brand === 'Samsung' && !hasKey('samsung', tv.ip));
 
-    // GET /api/info
     if (method === 'GET' && p === '/api/info') {
       if (needPair(tv.brand)) return noPair();
       const info = await driverInfo(tv);
       sendJson(res, 200, { ok: true, info }); done(200); return;
     }
-    // POST /api/key {keys:[...], gapMs?}
+
     if (method === 'POST' && p === '/api/key') {
       const b = await readBody(req);
       if (!Array.isArray(b.keys) || !b.keys.length) { sendJson(res, 400, { ok: false, error: 'مفيش زرار اتبعت' }); done(400); return; }
@@ -581,7 +561,7 @@ const server = http.createServer(async (req, res) => {
       await driverKey(tv, b.keys, +b.gapMs || 350);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // POST /api/vol {level}
+
     if (method === 'POST' && p === '/api/vol') {
       const b = await readBody(req);
       if (tv.brand !== 'LG') { sendJson(res, 200, { ok: false, supported: false, error: 'تظبيط الصوت برقم مش مدعوم على النوع ده — استخدم + و -' }); done(200); return; }
@@ -589,14 +569,14 @@ const server = http.createServer(async (req, res) => {
       await lg.vol(tv.ip, b.level);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // POST /api/volup /api/voldown
+
     if (method === 'POST' && (p === '/api/volup' || p === '/api/voldown')) {
       if (needPair(tv.brand)) return noPair();
       if (tv.brand === 'LG') { if (p === '/api/volup') await lg.volUp(tv.ip); else await lg.volDown(tv.ip); }
       else await driverKey(tv, [p === '/api/volup' ? 'VOLUP' : 'VOLDOWN'], 200);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // POST /api/mute {mute}
+
     if (method === 'POST' && p === '/api/mute') {
       const b = await readBody(req);
       if (needPair(tv.brand)) return noPair();
@@ -604,13 +584,13 @@ const server = http.createServer(async (req, res) => {
       else await driverKey(tv, ['MUTE'], 200);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // GET /api/apps
+
     if (method === 'GET' && p === '/api/apps') {
       if (needPair(tv.brand)) return noPair();
       const apps = await driverApps(tv);
       sendJson(res, 200, { ok: true, apps }); done(200); return;
     }
-    // POST /api/launch {appId}
+
     if (method === 'POST' && p === '/api/launch') {
       const b = await readBody(req);
       if (!b.appId) { sendJson(res, 400, { ok: false, error: 'مفيش تطبيق اتبعت' }); done(400); return; }
@@ -618,14 +598,14 @@ const server = http.createServer(async (req, res) => {
       await driverLaunch(tv, b.appId);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // GET /api/inputs
+
     if (method === 'GET' && p === '/api/inputs') {
       if (tv.brand !== 'LG') { sendJson(res, 200, { ok: false, supported: false, error: 'قايمة المداخل مش مدعومة على النوع ده' }); done(200); return; }
       if (needPair(tv.brand)) return noPair();
       const inputs = await lg.inputs(tv.ip);
       sendJson(res, 200, { ok: true, inputs }); done(200); return;
     }
-    // POST /api/input {inputId}
+
     if (method === 'POST' && p === '/api/input') {
       const b = await readBody(req);
       if (tv.brand !== 'LG') { sendJson(res, 200, { ok: false, supported: false, error: 'تغيير المدخل مش مدعوم على النوع ده' }); done(200); return; }
@@ -633,14 +613,14 @@ const server = http.createServer(async (req, res) => {
       await lg.input(tv.ip, b.inputId);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // GET /api/channels
+
     if (method === 'GET' && p === '/api/channels') {
       if (tv.brand !== 'LG') { sendJson(res, 200, { ok: false, supported: false, error: 'قايمة القنوات مش مدعومة على النوع ده' }); done(200); return; }
       if (needPair(tv.brand)) return noPair();
       const channels = await lg.channels(tv.ip);
       sendJson(res, 200, { ok: true, channels }); done(200); return;
     }
-    // POST /api/open {channelId}
+
     if (method === 'POST' && p === '/api/open') {
       const b = await readBody(req);
       if (tv.brand !== 'LG') { sendJson(res, 200, { ok: false, supported: false, error: 'فتح القنوات برقم مش مدعوم على النوع ده' }); done(200); return; }
@@ -648,7 +628,7 @@ const server = http.createServer(async (req, res) => {
       await lg.open(tv.ip, b.channelId);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // POST /api/toast {message}
+
     if (method === 'POST' && p === '/api/toast') {
       const b = await readBody(req);
       if (tv.brand !== 'LG') { sendJson(res, 200, { ok: false, supported: false, error: 'إرسال رسالة للشاشة مش مدعوم على النوع ده' }); done(200); return; }
@@ -656,14 +636,14 @@ const server = http.createServer(async (req, res) => {
       await lg.toast(tv.ip, String(b.message || 'أهلًا'));
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // POST /api/off
+
     if (method === 'POST' && p === '/api/off') {
       if (needPair(tv.brand)) return noPair();
       if (tv.brand === 'LG') await lg.off(tv.ip);
       else await driverKey(tv, ['POWER'], 200);
       sendJson(res, 200, { ok: true }); done(200); return;
     }
-    // GET /api/shot
+
     if (method === 'GET' && p === '/api/shot') {
       if (tv.brand !== 'LG') { sendJson(res, 200, { ok: false, supported: false, error: 'لقطة الشاشة مدعومة على LG بس' }); done(200); return; }
       if (needPair(tv.brand)) return noPair();
@@ -693,11 +673,11 @@ function lanIp() {
 server.listen(PORT, '0.0.0.0', () => {
   const ip = lanIp();
   console.log('');
-  console.log('  ريموت الشاشة شغال');
+  console.log('  TV Remote running');
   console.log('  ───────────────────────────────');
-  console.log(`  افتح من الموبايل نفسه: http://localhost:${PORT}`);
-  console.log(`  أو من أي جهاز على نفس الواي فاي: http://${ip}:${PORT}`);
-  console.log('  الشاشة والموبايل لازم يكونوا على نفس الواي فاي.');
-  console.log('  للشبكة البيتية بس — متفتحش بورت في الراوتر.');
+  console.log(`  Open on this phone: http://localhost:${PORT}`);
+  console.log(`  Or from any device on the same Wi-Fi: http://${ip}:${PORT}`);
+  console.log('  The TV and the phone must be on the same Wi-Fi.');
+  console.log('  Home network only — do not open a port on the router.');
   console.log('');
 });

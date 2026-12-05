@@ -36,6 +36,8 @@
     background: rgba(217,164,65,.08);
   }
   header .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .head-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .langbtn { min-height: 0; padding: 7px 13px; font-size: 13px; font-weight: 700; border-radius: 999px; flex: 0 0 auto; }
   .pill {
     font-size: 12px; padding: 6px 11px; border-radius: 999px; white-space: nowrap;
     background: #262b34; border: 1px solid var(--border2);
@@ -190,86 +192,89 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>ريموت الشاشة <span class="ver">v1.1</span></h1>
-      <div class="sub" id="tvLine">لسه مخترتش شاشة</div>
+      <h1><span data-i18n="appTitle">ريموت الشاشة</span> <span class="ver">v1.2</span></h1>
+      <div class="sub" id="tvLine" data-i18n="tvLineDefault">لسه مخترتش شاشة</div>
     </div>
-    <span class="pill" id="statusPill">مش متصل</span>
+    <div class="head-right">
+      <button class="langbtn" id="langBtn" type="button">EN</button>
+      <span class="pill" id="statusPill" data-i18n="pillDefault">مش متصل</span>
+    </div>
   </header>
 
   <div class="card rise" style="--d:.02s">
-    <h2>الشاشة</h2>
+    <h2 data-i18n="secTv">الشاشة</h2>
     <div class="row">
-      <select id="tvSelect"><option value="">— دوس "ابحث عن الشاشة" —</option></select>
-      <button class="accent" id="btnDiscover" style="flex:0 0 130px">ابحث عن الشاشة</button>
+      <select id="tvSelect"><option value="" data-i18n="selDefault">— دوس "ابحث عن الشاشة" —</option></select>
+      <button class="accent" id="btnDiscover" style="flex:0 0 130px" data-i18n="btnDiscover">ابحث عن الشاشة</button>
     </div>
     <div class="row" style="margin-top:10px">
-      <button id="btnConnect">اتصل بالشاشة دي</button>
+      <button id="btnConnect" data-i18n="btnConnect">اتصل بالشاشة دي</button>
     </div>
-    <p class="muted">البحث بياخد حوالي نص دقيقة. الشاشة والموبايل لازم يكونوا على نفس الواي فاي.</p>
+    <p class="muted" data-i18n="discNote">البحث بياخد حوالي نص دقيقة. الشاشة والموبايل لازم يكونوا على نفس الواي فاي.</p>
   </div>
 
   <div class="hint hidden" id="pairCard">
-    <b>محتاج قبول من الشاشة</b>
-    <p>بص على الشاشة دلوقتي — هتلاقي رسالة بتسألك لو توافق على الاتصال. دوس <b>"قبول" / "سماح"</b> بالريموت العادي. بعدها الريموت ده هيشتغل على طول من غير ما تسألك تاني.</p>
-    <button class="accent" id="btnPair" style="width:100%">اتصل — وهيطلع لك القبول على الشاشة</button>
+    <b data-i18n="pairTitle">محتاج قبول من الشاشة</b>
+    <p data-i18n="pairText">بص على الشاشة دلوقتي — هتلاقي رسالة بتسألك لو توافق على الاتصال. دوس "قبول" / "سماح" بالريموت العادي. بعدها الريموت ده هيشتغل على طول من غير ما تسألك تاني.</p>
+    <button class="accent" id="btnPair" style="width:100%" data-i18n="btnPair">اتصل — وهيطلع لك القبول على الشاشة</button>
     <p class="muted" id="pairState"></p>
   </div>
 
   <div id="remoteArea" class="hidden">
     <div class="card rise" style="--d:.05s">
-      <h2>التشغيل والصوت</h2>
+      <h2 data-i18n="secPower">التشغيل والصوت</h2>
       <div class="powerrow">
-        <button class="power" data-key="POWER" aria-label="تشغيل أو إيقاف الشاشة">
+        <button class="power" data-key="POWER" data-i18n-aria="powerAria" aria-label="تشغيل أو إيقاف الشاشة">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
-          <span>تشغيل / إيقاف</span>
+          <span data-i18n="powerLabel">تشغيل / إيقاف</span>
         </button>
         <button class="mutebtn" data-key="MUTE">
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M16.5 9l4.5 6M21 9l-4.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          كتم الصوت
+          <span data-i18n="muteLabel">كتم الصوت</span>
         </button>
       </div>
       <div class="volrow">
-        <button id="volDown" aria-label="توطية الصوت">−</button>
+        <button id="volDown" data-i18n-aria="volDownAria" aria-label="توطية الصوت">−</button>
         <div class="volwrap" id="volSliderWrap">
           <span class="volbubble" id="volBubble">20</span>
-          <input type="range" id="volSlider" min="0" max="100" value="20" aria-label="مستوى الصوت">
+          <input type="range" id="volSlider" min="0" max="100" value="20" data-i18n-aria="volAria" aria-label="مستوى الصوت">
         </div>
-        <button id="volUp" aria-label="تعلية الصوت">+</button>
+        <button id="volUp" data-i18n-aria="volUpAria" aria-label="تعلية الصوت">+</button>
       </div>
       <div class="row" style="margin-top:10px">
-        <button data-key="CHDOWN">القناة اللي قبلها</button>
-        <button data-key="CHUP">القناة اللي بعدها</button>
+        <button data-key="CHDOWN" data-i18n="chPrev">القناة اللي قبلها</button>
+        <button data-key="CHUP" data-i18n="chNext">القناة اللي بعدها</button>
       </div>
     </div>
 
     <div class="card rise" style="--d:.1s">
-      <h2>التنقل</h2>
+      <h2 data-i18n="secNav">التنقل</h2>
       <div class="nav">
         <span></span>
-        <button data-key="UP" aria-label="فوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button data-key="UP" data-i18n-aria="navUp" aria-label="فوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
         <span></span>
-        <button data-key="RIGHT" aria-label="يمين"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(90deg)"><path d="M6 15l6-6 6 6"/></svg></button>
-        <button class="ok" data-key="OK">تم</button>
-        <button data-key="LEFT" aria-label="شمال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-90deg)"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button data-key="RIGHT" data-i18n-aria="navRight" aria-label="يمين"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(90deg)"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button class="ok" data-key="OK" data-i18n="okBtn">تم</button>
+        <button data-key="LEFT" data-i18n-aria="navLeft" aria-label="شمال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-90deg)"><path d="M6 15l6-6 6 6"/></svg></button>
         <span></span>
-        <button data-key="DOWN" aria-label="تحت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button data-key="DOWN" data-i18n-aria="navDown" aria-label="تحت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M6 15l6-6 6 6"/></svg></button>
         <span></span>
       </div>
       <div class="row" style="margin-top:10px">
-        <button data-key="BACK">رجوع</button>
-        <button data-key="HOME">الرئيسية</button>
-        <button data-key="MENU">القايمة</button>
-        <button data-key="INFO">معلومات</button>
+        <button data-key="BACK" data-i18n="back">رجوع</button>
+        <button data-key="HOME" data-i18n="home">الرئيسية</button>
+        <button data-key="MENU" data-i18n="menu">القايمة</button>
+        <button data-key="INFO" data-i18n="info">معلومات</button>
       </div>
       <div class="row" style="margin-top:10px">
-        <button data-key="PLAY">تشغيل</button>
-        <button data-key="PAUSE">إيقاف مؤقت</button>
-        <button data-key="EXIT">خروج</button>
+        <button data-key="PLAY" data-i18n="play">تشغيل</button>
+        <button data-key="PAUSE" data-i18n="pause">إيقاف مؤقت</button>
+        <button data-key="EXIT" data-i18n="exit">خروج</button>
       </div>
     </div>
 
     <div class="card rise" style="--d:.15s">
-      <h2>الأرقام</h2>
+      <h2 data-i18n="secNum">الأرقام</h2>
       <div class="pad">
         <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
         <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
@@ -279,48 +284,180 @@
     </div>
 
     <div class="card rise" style="--d:.2s" id="appsCard">
-      <h2>التطبيقات</h2>
-      <div class="chips" id="appsRow"><span class="muted">لسه متحملتش…</span></div>
+      <h2 data-i18n="secApps">التطبيقات</h2>
+      <div class="chips" id="appsRow"><span class="muted" data-i18n="appsLoading">لسه متحملتش…</span></div>
     </div>
 
     <div class="card rise hidden" id="inputsCard">
-      <h2>المداخل</h2>
+      <h2 data-i18n="secInputs">المداخل</h2>
       <div class="chips" id="inputsRow"></div>
     </div>
 
     <div class="card rise hidden" id="channelsCard">
-      <h2>القنوات</h2>
-      <input type="search" id="chanSearch" placeholder="دوّر على قناة بالاسم…">
+      <h2 data-i18n="secChannels">القنوات</h2>
+      <input type="search" id="chanSearch" data-i18n-ph="chanSearchPh" placeholder="دوّر على قناة بالاسم…">
       <div id="chanList" style="margin-top:6px"></div>
     </div>
 
     <div class="card rise hidden" id="shotCard">
-      <h2>لقطة من الشاشة</h2>
-      <img class="shotimg" id="shotImg" alt="لقطة من الشاشة">
+      <h2 data-i18n="secShot">لقطة من الشاشة</h2>
+      <img class="shotimg" id="shotImg" data-i18n-alt="shotAlt" alt="لقطة من الشاشة">
       <div class="row" style="margin-top:10px">
-        <button id="btnShot">حدّث اللقطة</button>
+        <button id="btnShot" data-i18n="btnShot">حدّث اللقطة</button>
       </div>
-      <p class="muted">اللقطة بتشتغل على شاشات LG بس.</p>
+      <p class="muted" data-i18n="shotNote">اللقطة بتشتغل على شاشات LG بس.</p>
     </div>
 
     <div class="card rise" style="--d:.25s">
-      <h2>ابعت رسالة للشاشة</h2>
+      <h2 data-i18n="secToast">ابعت رسالة للشاشة</h2>
       <div class="row">
-        <input type="text" id="toastText" placeholder="اكتب رسالة تظهر على الشاشة…">
-        <button class="accent" id="btnToast" style="flex:0 0 90px">ابعت</button>
+        <input type="text" id="toastText" data-i18n-ph="toastPh" placeholder="اكتب رسالة تظهر على الشاشة…">
+        <button class="accent" id="btnToast" style="flex:0 0 90px" data-i18n="btnToast">ابعت</button>
       </div>
-      <p class="muted" id="toastNote">الرسالة دي بتظهر على الشاشة (LG بس).</p>
+      <p class="muted" id="toastNote" data-i18n="toastNoteLg">الرسالة دي بتظهر على الشاشة.</p>
     </div>
   </div>
-  <p class="foot">ريموت الشاشة • الإصدار 1.1 • للشبكة البيتية بس</p>
+  <p class="foot" data-i18n="foot">ريموت الشاشة • الإصدار 1.2 • للشبكة البيتية بس</p>
 </div>
 <div id="msg"></div>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
+const STR = {
+  ar: {
+    appTitle: 'ريموت الشاشة', tvLineDefault: 'لسه مخترتش شاشة', pillDefault: 'مش متصل',
+    secTv: 'الشاشة', selDefault: '— دوس "ابحث عن الشاشة" —', btnDiscover: 'ابحث عن الشاشة',
+    btnConnect: 'اتصل بالشاشة دي',
+    discNote: 'البحث بياخد حوالي نص دقيقة. الشاشة والموبايل لازم يكونوا على نفس الواي فاي.',
+    pairTitle: 'محتاج قبول من الشاشة',
+    pairText: 'بص على الشاشة دلوقتي — هتلاقي رسالة بتسألك لو توافق على الاتصال. دوس "قبول" / "سماح" بالريموت العادي. بعدها الريموت ده هيشتغل على طول من غير ما تسألك تاني.',
+    btnPair: 'اتصل — وهيطلع لك القبول على الشاشة',
+    secPower: 'التشغيل والصوت', powerLabel: 'تشغيل / إيقاف', muteLabel: 'كتم الصوت',
+    chPrev: 'القناة اللي قبلها', chNext: 'القناة اللي بعدها', secNav: 'التنقل', okBtn: 'تم',
+    back: 'رجوع', home: 'الرئيسية', menu: 'القايمة', info: 'معلومات', play: 'تشغيل',
+    pause: 'إيقاف مؤقت', exit: 'خروج', secNum: 'الأرقام', secApps: 'التطبيقات',
+    secInputs: 'المداخل', secChannels: 'القنوات', chanSearchPh: 'دوّر على قناة بالاسم…',
+    secShot: 'لقطة من الشاشة', btnShot: 'حدّث اللقطة', shotNote: 'اللقطة بتشتغل على شاشات LG بس.',
+    secToast: 'ابعت رسالة للشاشة', toastPh: 'اكتب رسالة تظهر على الشاشة…', btnToast: 'ابعت',
+    foot: 'ريموت الشاشة • الإصدار 1.2 • للشبكة البيتية بس',
+    navUp: 'فوق', navDown: 'تحت', navLeft: 'شمال', navRight: 'يمين',
+    powerAria: 'تشغيل أو إيقاف الشاشة', volUpAria: 'تعلية الصوت', volDownAria: 'توطية الصوت',
+    volAria: 'مستوى الصوت', shotAlt: 'لقطة من الشاشة',
+    stOffline: 'مش متصل', stOnline: 'متصل', stWaiting: 'مستني القبول…', stNeedPair: 'محتاج قبول',
+    stNoServer: 'السيرفر مش واصل', pairWaiting: 'بص على الشاشة ودوس "قبول" بالريموت…',
+    discBusy: 'بدوّر…', discFound1: 'لقيت شاشة واحدة — اختار شاشتك ودوس اتصل',
+    discFoundN: 'لقيت {n} شاشات — اختار شاشتك ودوس اتصل',
+    discNone: 'مفيش شاشة باينة على الشبكة',
+    discNoneOpt: 'مفيش شاشة باينة — اتأكد إنها شغالة وعلى نفس الواي فاي',
+    discFail: 'البحث فشل', discFailRetry: 'البحث فشل — جرّب تاني',
+    noSelect: 'اختار الشاشة من القايمة الأول', connecting: 'بتصل…',
+    savedTv: 'تمام — الشاشة اتسجلت: {b}', pairHint: 'بص على الشاشة ودوس قبول',
+    keyFail: 'الزرار موصلش', openedApp: 'فتحت {a}', openAppFail: 'مفتحش',
+    inputOk: 'اتنقلت للمدخل', inputFail: 'متنقلش', chanOpened: 'فتحت {c}', chanFail: 'مفتحتش',
+    shotFail: 'اللقطة مش متاحة دلوقتي', toastOk: 'اتبعتت للشاشة', toastFail: 'متبعتتش',
+    appsNone: 'مفيش تطبيقات باينة', appsFail: 'التطبيقات مش متاحة',
+    chanNone: 'مفيش قناة بالاسم ده', appsLoading: 'لسه متحملتش…',
+    chipNext: 'القناة اللي بعدها', chipPrev: 'القناة اللي قبلها',
+    badResp: 'رد مش مفهوم من السيرفر',
+    toastNoteLg: 'الرسالة دي بتظهر على الشاشة.', toastNoteNonLg: 'إرسال الرسايل للشاشة شغال على LG بس.'
+  },
+  en: {
+    appTitle: 'TV Remote', tvLineDefault: 'No TV selected yet', pillDefault: 'Not connected',
+    secTv: 'TV', selDefault: '— Tap "Find TV" —', btnDiscover: 'Find TV',
+    btnConnect: 'Connect to this TV',
+    discNote: 'Discovery takes about 30 seconds. The TV and phone must be on the same Wi-Fi.',
+    pairTitle: 'TV approval needed',
+    pairText: 'Look at your TV — an approval prompt is showing. Press "Accept" / "Allow" on the physical remote. After that, this remote works without asking again.',
+    btnPair: 'Connect — the prompt will appear on the TV',
+    secPower: 'Power & Volume', powerLabel: 'Power', muteLabel: 'Mute',
+    chPrev: 'Previous channel', chNext: 'Next channel', secNav: 'Navigation', okBtn: 'OK',
+    back: 'Back', home: 'Home', menu: 'Menu', info: 'Info', play: 'Play',
+    pause: 'Pause', exit: 'Exit', secNum: 'Numbers', secApps: 'Apps',
+    secInputs: 'Inputs', secChannels: 'Channels', chanSearchPh: 'Search channels by name…',
+    secShot: 'TV screenshot', btnShot: 'Refresh screenshot', shotNote: 'Screenshots work on LG TVs only.',
+    secToast: 'Send a message to the TV', toastPh: 'Type a message to show on the TV…', btnToast: 'Send',
+    foot: 'TV Remote • v1.2 • Home network only',
+    navUp: 'Up', navDown: 'Down', navLeft: 'Left', navRight: 'Right',
+    powerAria: 'Turn the TV on or off', volUpAria: 'Volume up', volDownAria: 'Volume down',
+    volAria: 'Volume level', shotAlt: 'TV screenshot',
+    stOffline: 'Not connected', stOnline: 'Connected', stWaiting: 'Waiting for approval…', stNeedPair: 'Approval needed',
+    stNoServer: 'Server unreachable', pairWaiting: 'Look at the TV and press "Accept" on the remote…',
+    discBusy: 'Searching…', discFound1: 'Found 1 TV — pick yours and tap Connect',
+    discFoundN: 'Found {n} TVs — pick yours and tap Connect',
+    discNone: 'No TV found on the network',
+    discNoneOpt: 'No TV found — make sure it is on and on the same Wi-Fi',
+    discFail: 'Discovery failed', discFailRetry: 'Discovery failed — try again',
+    noSelect: 'Pick a TV from the list first', connecting: 'Connecting…',
+    savedTv: 'Done — TV saved: {b}', pairHint: 'Look at the TV and press Accept',
+    keyFail: 'The button did not reach the TV', openedApp: 'Opened {a}', openAppFail: 'Could not open it',
+    inputOk: 'Input switched', inputFail: 'Could not switch input', chanOpened: 'Opened {c}', chanFail: 'Could not open the channel',
+    shotFail: 'Screenshot unavailable right now', toastOk: 'Sent to the TV', toastFail: 'Could not send it',
+    appsNone: 'No apps found', appsFail: 'Apps unavailable',
+    chanNone: 'No channel with that name', appsLoading: 'Loading…',
+    chipNext: 'Next channel', chipPrev: 'Previous channel',
+    badResp: 'Unexpected response from the server',
+    toastNoteLg: 'The message appears on the TV.', toastNoteNonLg: 'Sending messages works on LG TVs only.'
+  }
+};
+const ERR = {
+  'لسه مخترتش شاشة — دوس "ابحث عن الشاشة" الأول واختار شاشتك': 'No TV selected yet — tap "Find TV" first and pick your TV',
+  'الشاشة مش بترد — اتأكد إنها شغالة وعلى نفس الواي فاي': 'The TV is not responding — make sure it is on and on the same Wi-Fi',
+  'تعذّر الاتصال': 'Could not connect',
+  'الشاشة مش قابلة أزرار دلوقتي': 'The TV is not accepting buttons right now',
+  'الشاشة رفضت الاتصال — جرّب تاني': 'The TV refused the connection — try again',
+  'انتهى الوقت قبل ما تقبل — جرّب تاني واضغط قبول على الشاشة بسرعة': 'Timed out before approval — try again and press Accept on the TV quickly',
+  'الشاشة مردّتش في الوقت المناسب — جرّب تاني': 'The TV did not answer in time — try again',
+  'الشاشة رفضت الطلب': 'The TV refused the request',
+  'مفيش زرار اتبعت': 'No button was sent',
+  'مفيش تطبيق اتبعت': 'No app was sent',
+  'الزرار ده مش موجود على النوع ده': 'This button is not available for this TV type',
+  'النوع ده مش مدعوم في الريموت ده': 'This TV type is not supported by this remote',
+  'التطبيقات مش مدعومة على النوع ده': 'Apps are not supported on this TV type',
+  'فتح التطبيقات مش مدعوم على النوع ده': 'Opening apps is not supported on this TV type',
+  'الشاشة لسه محتاجة قبول — دوس "اتصل" وبعدين اقبل من الريموت': 'The TV still needs approval — tap "Connect", then accept on the remote',
+  'العنوان مش مظبوط — اختار الشاشة من البحث': 'Invalid address — pick the TV from discovery',
+  'الجهاز ده مش باين عليه شاشة ذكية مدعومة': 'This device does not look like a supported smart TV',
+  'العنوان ده مش موجود': 'Unknown address',
+  'الطلب مش مظبوط': 'Bad request',
+  'حصلت مشكلة — جرّب تاني': 'Something went wrong — try again',
+  'تظبيط الصوت برقم مش مدعوم على النوع ده — استخدم + و -': 'Setting volume by number is not supported on this type — use + and −',
+  'قايمة المداخل مش مدعومة على النوع ده': 'The input list is not supported on this TV type',
+  'تغيير المدخل مش مدعوم على النوع ده': 'Switching inputs is not supported on this TV type',
+  'قايمة القنوات مش مدعومة على النوع ده': 'The channel list is not supported on this TV type',
+  'فتح القنوات برقم مش مدعوم على النوع ده': 'Opening channels by number is not supported on this TV type',
+  'إرسال رسالة للشاشة مش مدعوم على النوع ده': 'Sending messages is not supported on this TV type',
+  'لقطة الشاشة مدعومة على LG بس': 'Screenshots work on LG TVs only',
+  'الشاشة رفضت تاخد لقطة دلوقتي': 'The TV refused to take a screenshot right now',
+  'الشاشة مردّتش على فتح التطبيق': 'The TV did not respond to opening the app',
+  'الشاشة رافضة التحكم — فعّل "التحكم من الموبايل" من إعدادات الشاشة': 'The TV refuses control — enable "Mobile control" in the TV settings',
+  'الموبايل مش متصل بأي شبكة — اتأكد من الواي فاي الأول': 'The phone is not on any network — check Wi-Fi first',
+  'لسه مستني القبول — دوس "قبول" على الشاشة بالريموت': 'Still waiting for approval — press "Accept" on the TV with the remote',
+  'بص على الشاشة دلوقتي — هتلاقي رسالة، دوس "قبول" بالريموت': 'Look at the TV now — a prompt is showing, press "Accept" on the remote',
+  'الشاشة رفضت الاتصال — اضغط "سماح" على الشاشة': 'The TV refused the connection — press "Allow" on the TV'
+};
+let lang = 'ar';
+try { const saved = localStorage.getItem('tvremote-lang'); if (saved === 'en' || saved === 'ar') lang = saved; } catch (e) {}
 let state = { brand: null, paired: false, pairing: false };
 let msgTimer = null;
 let chipTimer = null;
+
+function t(k, vars) {
+  let s = (STR[lang] && STR[lang][k]) || STR.ar[k] || k;
+  if (vars) for (const key in vars) s = s.split('{' + key + '}').join(String(vars[key]));
+  return s;
+}
+function se(m) { return lang === 'en' && m && ERR[m] ? ERR[m] : m; }
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('appTitle');
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  $$('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+  $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+  try { localStorage.setItem('tvremote-lang', lang); } catch (e) {}
+}
 
 function showMsg(text, isErr) {
   const m = $('#msg');
@@ -341,8 +478,8 @@ function showChip(text) {
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
-  const t = await r.text();
-  try { return JSON.parse(t); } catch { return { ok: false, error: 'رد مش مفهوم من السيرفر' }; }
+  const txt = await r.text();
+  try { return JSON.parse(txt); } catch { return { ok: false, error: t('badResp') }; }
 }
 
 function setPill(text, cls) {
@@ -356,21 +493,21 @@ async function loadStatus() {
     const s = await api('/api/status');
     state.brand = s.brand; state.paired = s.paired; state.pairing = s.pairing;
     if (!s.configured) {
-      setPill('مش متصل'); $('#tvLine').textContent = 'لسه مخترتش شاشة';
+      setPill(t('stOffline')); $('#tvLine').textContent = t('tvLineDefault');
       $('#remoteArea').classList.add('hidden'); $('#pairCard').classList.add('hidden');
       document.body.classList.remove('tv-on');
       return;
     }
     $('#tvLine').textContent = [s.brand, s.model, s.name].filter(Boolean).join(' — ') || s.ip;
     if (s.pairing) {
-      setPill('مستني القبول…', 'wait');
+      setPill(t('stWaiting'), 'wait');
       $('#pairCard').classList.remove('hidden');
-      $('#pairState').textContent = 'بص على الشاشة ودوس "قبول" بالريموت…';
+      $('#pairState').textContent = t('pairWaiting');
       $('#remoteArea').classList.add('hidden');
       document.body.classList.remove('tv-on');
       setTimeout(loadStatus, 2000);
     } else if (s.paired) {
-      setPill('متصل', 'on');
+      setPill(t('stOnline'), 'on');
       $('#pairCard').classList.add('hidden');
       $('#remoteArea').classList.remove('hidden');
       document.body.classList.add('tv-on');
@@ -379,84 +516,87 @@ async function loadStatus() {
       $('#volSliderWrap').style.display = isLG ? '' : 'none';
       $('#toastText').disabled = !isLG;
       $('#btnToast').disabled = !isLG;
-      $('#toastNote').textContent = isLG ? 'الرسالة دي بتظهر على الشاشة.' : 'إرسال الرسايل للشاشة شغال على LG بس.';
-      if (s.pairingError) showMsg(s.pairingError, true);
+      $('#toastNote').textContent = isLG ? t('toastNoteLg') : t('toastNoteNonLg');
+      if (s.pairingError) showMsg(se(s.pairingError), true);
     } else {
-      setPill('محتاج قبول', 'wait');
+      setPill(t('stNeedPair'), 'wait');
       $('#pairCard').classList.remove('hidden');
       $('#pairState').textContent = '';
       $('#remoteArea').classList.add('hidden');
       document.body.classList.remove('tv-on');
     }
   } catch (e) {
-    setPill('السيرفر مش واصل');
+    setPill(t('stNoServer'));
   }
 }
 
 async function discover() {
   const b = $('#btnDiscover');
-  b.disabled = true; b.innerHTML = '<span class="spinner"></span>بدوّر…';
+  b.disabled = true; b.innerHTML = '<span class="spinner"></span>' + t('discBusy');
   try {
     const r = await api('/api/discover');
-    if (!r.ok) { showMsg(r.error || 'البحث فشل', true); return; }
+    if (!r.ok) { showMsg(se(r.error) || t('discFail'), true); return; }
     const sel = $('#tvSelect');
     sel.innerHTML = '';
     if (!r.tvs.length) {
-      sel.innerHTML = '<option value="">مفيش شاشة باينة — اتأكد إنها شغالة وعلى نفس الواي فاي</option>';
-      showMsg('مفيش شاشة باينة على الشبكة', true);
+      const o = document.createElement('option');
+      o.value = '';
+      o.textContent = t('discNoneOpt');
+      sel.appendChild(o);
+      showMsg(t('discNone'), true);
       return;
     }
-    r.tvs.forEach(t => {
+    r.tvs.forEach(tv => {
       const o = document.createElement('option');
-      o.value = t.ip;
-      o.textContent = [t.brand, t.model || t.name, t.ip].filter(Boolean).join(' — ');
+      o.value = tv.ip;
+      o.textContent = [tv.brand, tv.model || tv.name, tv.ip].filter(Boolean).join(' — ');
       sel.appendChild(o);
     });
-    showMsg('لقيت ' + r.tvs.length + ' شاشة — اختار شاشتك ودوس اتصل');
-  } catch (e) { showMsg('البحث فشل — جرّب تاني', true); }
-  finally { b.disabled = false; b.textContent = 'ابحث عن الشاشة'; }
+    showMsg(t(r.tvs.length === 1 ? 'discFound1' : 'discFoundN', { n: r.tvs.length }));
+  } catch (e) { showMsg(t('discFailRetry'), true); }
+  finally { b.disabled = false; b.textContent = t('btnDiscover'); }
 }
 
 async function connect() {
   const ip = $('#tvSelect').value;
-  if (!ip) { showMsg('اختار الشاشة من القايمة الأول', true); return; }
+  if (!ip) { showMsg(t('noSelect'), true); return; }
   const b = $('#btnConnect');
-  b.disabled = true; b.textContent = 'بتصل…';
+  b.disabled = true; b.textContent = t('connecting');
   try {
     const r = await api('/api/connect', { ip });
-    if (!r.ok) { showMsg(r.error, true); return; }
-    showMsg('تمام — الشاشة اتسجلت: ' + (r.brand || ''));
+    if (!r.ok) { showMsg(se(r.error), true); return; }
+    showMsg(t('savedTv', { b: r.brand || '' }));
     loadStatus();
-  } finally { b.disabled = false; b.textContent = 'اتصل بالشاشة دي'; }
+  } finally { b.disabled = false; b.textContent = t('btnConnect'); }
 }
 
 async function pair() {
   const r = await api('/api/pair', {});
-  if (!r.ok) { showMsg(r.error, true); return; }
-  if (r.pairing) { showMsg(r.message || 'بص على الشاشة ودوس قبول'); loadStatus(); }
-  else showMsg('متصل');
+  if (!r.ok) { showMsg(se(r.error), true); return; }
+  if (r.pairing) { showMsg(se(r.message) || t('pairHint')); loadStatus(); }
+  else showMsg(t('stOnline'));
 }
 
 async function sendKey(k) {
   const r = await api('/api/key', { keys: [k] });
-  if (!r.ok) showMsg(r.error || 'الزرار موصلش', true);
+  if (!r.ok) showMsg(se(r.error) || t('keyFail'), true);
 }
 
 async function loadApps() {
   const r = await api('/api/apps');
   const row = $('#appsRow');
-  if (!r.ok) { row.innerHTML = '<span class="muted">' + (r.error || 'التطبيقات مش متاحة') + '</span>'; return; }
+  if (!r.ok) { row.innerHTML = '<span class="muted">' + (se(r.error) || t('appsFail')) + '</span>'; return; }
   row.innerHTML = '';
   (r.apps || []).forEach(a => {
     const b = document.createElement('button');
     b.textContent = a.title || a.id;
     b.onclick = async () => {
       const x = await api('/api/launch', { appId: a.id });
-      showMsg(x.ok ? 'فتحت ' + (a.title || '') : (x.error || 'مفتحش'), !x.ok);
+      showMsg(x.ok ? t('openedApp', { a: a.title || '' }) : (se(x.error) || t('openAppFail')), !x.ok);
     };
     row.appendChild(b);
   });
-  if (!r.apps || !r.apps.length) row.innerHTML = '<span class="muted">مفيش تطبيقات باينة</span>';
+  if (!r.apps || !r.apps.length) row.innerHTML = '<span class="muted">' + t('appsNone') + '</span>';
 }
 
 async function loadInputs() {
@@ -470,7 +610,7 @@ async function loadInputs() {
     b.textContent = (d.label || d.id) + (d.connected ? ' •' : '');
     b.onclick = async () => {
       const x = await api('/api/input', { inputId: d.id });
-      showMsg(x.ok ? 'اتنقلت للمدخل' : (x.error || 'متنقلش'), !x.ok);
+      showMsg(x.ok ? t('inputOk') : (se(x.error) || t('inputFail')), !x.ok);
     };
     row.appendChild(b);
   });
@@ -489,7 +629,7 @@ function renderChannels(q) {
   const ql = (q || '').trim().toLowerCase();
   const items = allChannels.filter(c => !ql || (c.channelName || '').toLowerCase().includes(ql)).slice(0, 60);
   list.innerHTML = '';
-  if (!items.length) { list.innerHTML = '<p class="muted">مفيش قناة بالاسم ده</p>'; return; }
+  if (!items.length) { list.innerHTML = '<p class="muted">' + t('chanNone') + '</p>'; return; }
   items.forEach(c => {
     const d = document.createElement('div');
     d.className = 'chan';
@@ -499,8 +639,8 @@ function renderChannels(q) {
     d.querySelector('.tp').textContent = c.channelType || '';
     d.onclick = async () => {
       const x = await api('/api/open', { channelId: c.channelId });
-      if (x.ok) showChip('فتحت ' + (c.channelName || 'القناة'));
-      showMsg(x.ok ? 'فتحت ' + (c.channelName || '') : (x.error || 'مفتحتش'), !x.ok);
+      if (x.ok) showChip(t('chanOpened', { c: c.channelName || '' }));
+      showMsg(x.ok ? t('chanOpened', { c: c.channelName || '' }) : (se(x.error) || t('chanFail')), !x.ok);
     };
     list.appendChild(d);
   });
@@ -510,7 +650,7 @@ async function shot() {
   const img = $('#shotImg');
   img.style.opacity = '0';
   img.onload = () => { img.style.opacity = '1'; };
-  img.onerror = () => { img.style.opacity = '1'; showMsg('اللقطة مش متاحة دلوقتي', true); };
+  img.onerror = () => { img.style.opacity = '1'; showMsg(t('shotFail'), true); };
   img.src = '/api/shot?t=' + Date.now();
 }
 
@@ -521,24 +661,23 @@ function setVolBubble(v, popIt) {
   if (popIt) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 }
 
-/* أي زرار يتداس يصغّر لحظة */
 document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) b.classList.add('tap'); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
   document.addEventListener(ev, () => $$('button.tap').forEach(b => b.classList.remove('tap'))));
 
 $$('[data-key]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.key;
-  if (k === 'CHUP') showChip('القناة اللي بعدها');
-  if (k === 'CHDOWN') showChip('القناة اللي قبلها');
+  if (k === 'CHUP') showChip(t('chipNext'));
+  if (k === 'CHDOWN') showChip(t('chipPrev'));
   sendKey(k);
 }));
-$('#volUp').addEventListener('click', async () => { const r = await api('/api/volup', {}); if (!r.ok) showMsg(r.error, true); });
-$('#volDown').addEventListener('click', async () => { const r = await api('/api/voldown', {}); if (!r.ok) showMsg(r.error, true); });
+$('#volUp').addEventListener('click', async () => { const r = await api('/api/volup', {}); if (!r.ok) showMsg(se(r.error), true); });
+$('#volDown').addEventListener('click', async () => { const r = await api('/api/voldown', {}); if (!r.ok) showMsg(se(r.error), true); });
 $('#volSlider').addEventListener('input', e => setVolBubble(+e.target.value, true));
 $('#volSlider').addEventListener('change', async e => {
   setVolBubble(+e.target.value, false);
   const r = await api('/api/vol', { level: +e.target.value });
-  if (!r.ok) showMsg(r.error, true);
+  if (!r.ok) showMsg(se(r.error), true);
 });
 $('#btnDiscover').addEventListener('click', discover);
 $('#btnConnect').addEventListener('click', connect);
@@ -546,13 +685,24 @@ $('#btnPair').addEventListener('click', pair);
 $('#btnShot').addEventListener('click', shot);
 $('#chanSearch').addEventListener('input', e => renderChannels(e.target.value));
 $('#btnToast').addEventListener('click', async () => {
-  const t = $('#toastText').value.trim();
-  if (!t) return;
-  const r = await api('/api/toast', { message: t });
-  showMsg(r.ok ? 'اتبعتت للشاشة' : (r.error || 'متبعتتش'), !r.ok);
+  const txt = $('#toastText').value.trim();
+  if (!txt) return;
+  const r = await api('/api/toast', { message: txt });
+  showMsg(r.ok ? t('toastOk') : (se(r.error) || t('toastFail')), !r.ok);
   if (r.ok) $('#toastText').value = '';
 });
+$('#langBtn').addEventListener('click', () => {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  applyLang();
+  loadStatus().then(() => {
+    if (state.paired) {
+      loadApps(); loadInputs(); loadChannels();
+      if (state.brand === 'LG') renderChannels($('#chanSearch').value);
+    }
+  });
+});
 
+applyLang();
 setVolBubble(20, false);
 loadStatus().then(() => { if (state.paired) { loadApps(); loadInputs(); loadChannels(); if (state.brand === 'LG') shot(); } });
 </script>
