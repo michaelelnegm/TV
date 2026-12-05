@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ريموت الشاشة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%2317191e%27%2F%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2737%27%20r%3D%2716%27%20fill%3D%27none%27%20stroke%3D%27%23d9a441%27%20stroke-width%3D%275%27%2F%3E%3Cpath%20d%3D%27M32%2015v14%27%20stroke%3D%27%23d9a441%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E">
+<style>
+  :root {
+    --bg: #121316; --card: #1b1e24; --card2: #20242c;
+    --border: #2a2f39; --border2: #363d4a;
+    --text: #efe9dc; --muted: #9aa0ad;
+    --gold: #d9a441; --gold2: #e8b64c; --gold-dark: #8a6d1f;
+    --green: #7ddb8f; --red: #c0564f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: hidden; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(420px 240px at 50% -60px, rgba(217,164,65,.07), transparent 70%);
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 60px; position: relative; z-index: 1; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .rise { animation: rise .5s cubic-bezier(.2,.8,.3,1) both; animation-delay: var(--d, 0s); }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px 14px; border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 21px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  header h1 .ver {
+    font-size: 11px; font-weight: 600; color: var(--gold2); vertical-align: middle;
+    border: 1px solid var(--gold-dark); border-radius: 999px; padding: 2px 8px; margin-inline-start: 6px;
+    background: rgba(217,164,65,.08);
+  }
+  header .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .pill {
+    font-size: 12px; padding: 6px 11px; border-radius: 999px; white-space: nowrap;
+    background: #262b34; border: 1px solid var(--border2);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .pill.on { background: #1e3a24; border-color: #2e6b3c; color: #9ed6a8; }
+  .pill.wait { background: #3a2f14; border-color: #8a6d1f; color: #e8c96a; }
+  @keyframes dotPulse {
+    0% { box-shadow: 0 0 0 0 rgba(125,219,143,.55); }
+    70% { box-shadow: 0 0 0 7px rgba(125,219,143,0); }
+    100% { box-shadow: 0 0 0 0 rgba(125,219,143,0); }
+  }
+  .pill.on::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: dotPulse 1.8s ease-out infinite; }
+  .pill.wait::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #e8c96a; animation: dotPulse 1.8s ease-out infinite; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-top: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.28); }
+  .card h2 { font-size: 15px; margin: 0 0 13px; color: #cfc8b8; font-weight: 600; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; min-width: 0; }
+  .row > button { padding: 10px 6px; font-size: 15px; line-height: 1.35; }
+
+  button {
+    font-family: inherit; font-size: 16px; color: var(--text);
+    background: #262b34; border: 1px solid var(--border2); border-radius: 14px;
+    min-height: 56px; padding: 10px 12px; cursor: pointer; position: relative; overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    transition: transform .14s ease, background .14s ease, box-shadow .14s ease, border-color .14s ease, opacity .14s ease;
+  }
+  button::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255,255,255,.16), transparent 62%);
+    opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .18s ease;
+  }
+  button:active::after, button.tap::after { opacity: 1; transform: scale(1); }
+  button:active, button.tap { transform: scale(.93); background: #313743; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button.accent { background: linear-gradient(180deg, #b08a2e, var(--gold-dark)); border-color: #c49a35; color: #fff3d0; }
+  button:disabled { opacity: .45; }
+  .powerrow { display: flex; gap: 12px; align-items: center; }
+  .power {
+    width: 78px; height: 78px; flex: 0 0 78px; border-radius: 50%; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    background: #23262e; border: 2px solid var(--border2); color: #cfc8b8;
+  }
+  .power span { font-size: 11px; font-weight: 600; }
+  .power svg { width: 28px; height: 28px; }
+  @keyframes powerGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(217,164,65,.25), 0 0 10px rgba(217,164,65,.12); }
+    50% { box-shadow: 0 0 0 7px rgba(217,164,65,.08), 0 0 26px rgba(217,164,65,.42); }
+  }
+  body.tv-on .power { border-color: var(--gold); color: var(--gold2); animation: powerGlow 2.4s ease-in-out infinite; }
+  .mutebtn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .mutebtn svg { width: 22px; height: 22px; flex: 0 0 auto; }
+
+  .volrow { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+  .volrow > button { flex: 0 0 60px; font-size: 24px; font-weight: 600; min-height: 52px; }
+  .volwrap { position: relative; flex: 1; min-width: 0; padding-top: 30px; }
+  input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; margin: 0; cursor: pointer; }
+  .volbubble {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    background: #23262e; border: 1px solid var(--gold); color: var(--gold2);
+    font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; pointer-events: none;
+    transition: left .15s ease; white-space: nowrap;
+  }
+  @keyframes pop {
+    0% { transform: translateX(-50%) scale(.6); opacity: .4; }
+    60% { transform: translateX(-50%) scale(1.18); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+  .volbubble.pop { animation: pop .3s ease; }
+
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pad button { font-size: 19px; font-weight: 700; }
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .nav button { display: flex; align-items: center; justify-content: center; }
+  .nav button svg { width: 24px; height: 24px; }
+  .nav .ok { background: linear-gradient(180deg, #b08a2e, var(--gold-dark)); border-color: #c49a35; color: #fff3d0; font-weight: 700; font-size: 17px; }
+
+  select, input[type=text], input[type=search] {
+    font-family: inherit; font-size: 16px; color: var(--text);
+    background: #14161b; border: 1px solid var(--border2); border-radius: 12px;
+    min-height: 52px; padding: 10px 12px; width: 100%; transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  select:focus, input[type=text]:focus, input[type=search]:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(217,164,65,.15); }
+  select:disabled, input:disabled { opacity: .45; }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(217,164,65,0); }
+    50% { transform: scale(1.012); box-shadow: 0 0 22px rgba(217,164,65,.13); }
+  }
+  .hint { background: #2b2413; border: 1px solid var(--gold-dark); border-radius: 18px; padding: 15px; margin-top: 14px; animation: breathe 2.8s ease-in-out infinite; }
+  .hint b { color: #e8c96a; }
+  .hint p { margin: 6px 0 12px; line-height: 1.7; font-size: 15px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { min-height: 48px; font-size: 15px; padding: 8px 16px; flex: 0 0 auto; border-radius: 999px; }
+  .chips button:active, .chips button.tap { transform: translateY(-2px) scale(.96); }
+
+  .chan {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 13px 8px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 10px;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .chan:last-child { border-bottom: 0; }
+  .chan:active { background: #262b34; transform: scale(.985); }
+  .chan .num { font-weight: 700; color: var(--gold); min-width: 44px; }
+  .chan .nm { flex: 1; }
+  .chan .tp { font-size: 12px; color: var(--muted); }
+
+  .shotimg { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; background: #000; min-height: 120px; transition: opacity .45s ease; }
+
+  .muted { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+
+  #chanChip {
+    position: fixed; top: 14px; left: 50%; z-index: 6; pointer-events: none;
+    transform: translateX(-50%) translateY(-10px); opacity: 0;
+    background: #23262e; border: 1px solid var(--gold); color: var(--gold2);
+    padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    box-shadow: 0 6px 22px rgba(0,0,0,.45); max-width: 92vw; text-align: center;
+    transition: transform .3s cubic-bezier(.2,.9,.3,1.25), opacity .3s ease;
+  }
+  #chanChip.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  #msg {
+    position: fixed; bottom: 18px; left: 50%; z-index: 5; max-width: 92vw; text-align: center;
+    transform: translateX(-50%) translateY(16px) scale(.96); opacity: 0;
+    background: #262b34; border: 1px solid var(--border2); border-inline-start: 3px solid var(--gold);
+    color: var(--text); padding: 12px 18px; border-radius: 12px; font-size: 15px;
+    transition: transform .3s cubic-bezier(.2,.9,.3,1.2), opacity .3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  #msg.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+  #msg.err { border-color: #8a322e; border-inline-start-color: var(--red); background: #3a1d1b; }
+
+  .spinner {
+    display: inline-block; width: 15px; height: 15px; border-radius: 50%;
+    border: 2px solid rgba(255,243,208,.35); border-top-color: #fff3d0;
+    animation: spin .7s linear infinite; vertical-align: -2px; margin-inline-end: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="chanChip" aria-live="polite"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ريموت الشاشة <span class="ver">v1.1</span></h1>
+      <div class="sub" id="tvLine">لسه مخترتش شاشة</div>
+    </div>
+    <span class="pill" id="statusPill">مش متصل</span>
+  </header>
+
+  <div class="card rise" style="--d:.02s">
+    <h2>الشاشة</h2>
+    <div class="row">
+      <select id="tvSelect"><option value="">— دوس "ابحث عن الشاشة" —</option></select>
+      <button class="accent" id="btnDiscover" style="flex:0 0 130px">ابحث عن الشاشة</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnConnect">اتصل بالشاشة دي</button>
+    </div>
+    <p class="muted">البحث بياخد حوالي نص دقيقة. الشاشة والموبايل لازم يكونوا على نفس الواي فاي.</p>
+  </div>
+
+  <div class="hint hidden" id="pairCard">
+    <b>محتاج قبول من الشاشة</b>
+    <p>بص على الشاشة دلوقتي — هتلاقي رسالة بتسألك لو توافق على الاتصال. دوس <b>"قبول" / "سماح"</b> بالريموت العادي. بعدها الريموت ده هيشتغل على طول من غير ما تسألك تاني.</p>
+    <button class="accent" id="btnPair" style="width:100%">اتصل — وهيطلع لك القبول على الشاشة</button>
+    <p class="muted" id="pairState"></p>
+  </div>
+
+  <div id="remoteArea" class="hidden">
+    <div class="card rise" style="--d:.05s">
+      <h2>التشغيل والصوت</h2>
+      <div class="powerrow">
+        <button class="power" data-key="POWER" aria-label="تشغيل أو إيقاف الشاشة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+          <span>تشغيل / إيقاف</span>
+        </button>
+        <button class="mutebtn" data-key="MUTE">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M16.5 9l4.5 6M21 9l-4.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          كتم الصوت
+        </button>
+      </div>
+      <div class="volrow">
+        <button id="volDown" aria-label="توطية الصوت">−</button>
+        <div class="volwrap" id="volSliderWrap">
+          <span class="volbubble" id="volBubble">20</span>
+          <input type="range" id="volSlider" min="0" max="100" value="20" aria-label="مستوى الصوت">
+        </div>
+        <button id="volUp" aria-label="تعلية الصوت">+</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button data-key="CHDOWN">القناة اللي قبلها</button>
+        <button data-key="CHUP">القناة اللي بعدها</button>
+      </div>
+    </div>
+
+    <div class="card rise" style="--d:.1s">
+      <h2>التنقل</h2>
+      <div class="nav">
+        <span></span>
+        <button data-key="UP" aria-label="فوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+        <span></span>
+        <button data-key="RIGHT" aria-label="يمين"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(90deg)"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button class="ok" data-key="OK">تم</button>
+        <button data-key="LEFT" aria-label="شمال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-90deg)"><path d="M6 15l6-6 6 6"/></svg></button>
+        <span></span>
+        <button data-key="DOWN" aria-label="تحت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M6 15l6-6 6 6"/></svg></button>
+        <span></span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button data-key="BACK">رجوع</button>
+        <button data-key="HOME">الرئيسية</button>
+        <button data-key="MENU">القايمة</button>
+        <button data-key="INFO">معلومات</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button data-key="PLAY">تشغيل</button>
+        <button data-key="PAUSE">إيقاف مؤقت</button>
+        <button data-key="EXIT">خروج</button>
+      </div>
+    </div>
+
+    <div class="card rise" style="--d:.15s">
+      <h2>الأرقام</h2>
+      <div class="pad">
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+        <span></span><button data-key="0">0</button><span></span>
+      </div>
+    </div>
+
+    <div class="card rise" style="--d:.2s" id="appsCard">
+      <h2>التطبيقات</h2>
+      <div class="chips" id="appsRow"><span class="muted">لسه متحملتش…</span></div>
+    </div>
+
+    <div class="card rise hidden" id="inputsCard">
+      <h2>المداخل</h2>
+      <div class="chips" id="inputsRow"></div>
+    </div>
+
+    <div class="card rise hidden" id="channelsCard">
+      <h2>القنوات</h2>
+      <input type="search" id="chanSearch" placeholder="دوّر على قناة بالاسم…">
+      <div id="chanList" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card rise hidden" id="shotCard">
+      <h2>لقطة من الشاشة</h2>
+      <img class="shotimg" id="shotImg" alt="لقطة من الشاشة">
+      <div class="row" style="margin-top:10px">
+        <button id="btnShot">حدّث اللقطة</button>
+      </div>
+      <p class="muted">اللقطة بتشتغل على شاشات LG بس.</p>
+    </div>
+
+    <div class="card rise" style="--d:.25s">
+      <h2>ابعت رسالة للشاشة</h2>
+      <div class="row">
+        <input type="text" id="toastText" placeholder="اكتب رسالة تظهر على الشاشة…">
+        <button class="accent" id="btnToast" style="flex:0 0 90px">ابعت</button>
+      </div>
+      <p class="muted" id="toastNote">الرسالة دي بتظهر على الشاشة (LG بس).</p>
+    </div>
+  </div>
+  <p class="foot">ريموت الشاشة • الإصدار 1.1 • للشبكة البيتية بس</p>
+</div>
+<div id="msg"></div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let state = { brand: null, paired: false, pairing: false };
+let msgTimer = null;
+let chipTimer = null;
+
+function showMsg(text, isErr) {
+  const m = $('#msg');
+  m.textContent = text;
+  m.classList.toggle('err', !!isErr);
+  m.classList.add('show');
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => m.classList.remove('show'), 3000);
+}
+
+function showChip(text) {
+  const c = $('#chanChip');
+  c.textContent = text;
+  c.classList.add('show');
+  clearTimeout(chipTimer);
+  chipTimer = setTimeout(() => c.classList.remove('show'), 1800);
+}
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const t = await r.text();
+  try { return JSON.parse(t); } catch { return { ok: false, error: 'رد مش مفهوم من السيرفر' }; }
+}
+
+function setPill(text, cls) {
+  const p = $('#statusPill');
+  p.textContent = text;
+  p.className = 'pill' + (cls ? ' ' + cls : '');
+}
+
+async function loadStatus() {
+  try {
+    const s = await api('/api/status');
+    state.brand = s.brand; state.paired = s.paired; state.pairing = s.pairing;
+    if (!s.configured) {
+      setPill('مش متصل'); $('#tvLine').textContent = 'لسه مخترتش شاشة';
+      $('#remoteArea').classList.add('hidden'); $('#pairCard').classList.add('hidden');
+      document.body.classList.remove('tv-on');
+      return;
+    }
+    $('#tvLine').textContent = [s.brand, s.model, s.name].filter(Boolean).join(' — ') || s.ip;
+    if (s.pairing) {
+      setPill('مستني القبول…', 'wait');
+      $('#pairCard').classList.remove('hidden');
+      $('#pairState').textContent = 'بص على الشاشة ودوس "قبول" بالريموت…';
+      $('#remoteArea').classList.add('hidden');
+      document.body.classList.remove('tv-on');
+      setTimeout(loadStatus, 2000);
+    } else if (s.paired) {
+      setPill('متصل', 'on');
+      $('#pairCard').classList.add('hidden');
+      $('#remoteArea').classList.remove('hidden');
+      document.body.classList.add('tv-on');
+      const isLG = s.brand === 'LG';
+      $('#shotCard').classList.toggle('hidden', !isLG);
+      $('#volSliderWrap').style.display = isLG ? '' : 'none';
+      $('#toastText').disabled = !isLG;
+      $('#btnToast').disabled = !isLG;
+      $('#toastNote').textContent = isLG ? 'الرسالة دي بتظهر على الشاشة.' : 'إرسال الرسايل للشاشة شغال على LG بس.';
+      if (s.pairingError) showMsg(s.pairingError, true);
+    } else {
+      setPill('محتاج قبول', 'wait');
+      $('#pairCard').classList.remove('hidden');
+      $('#pairState').textContent = '';
+      $('#remoteArea').classList.add('hidden');
+      document.body.classList.remove('tv-on');
+    }
+  } catch (e) {
+    setPill('السيرفر مش واصل');
+  }
+}
+
+async function discover() {
+  const b = $('#btnDiscover');
+  b.disabled = true; b.innerHTML = '<span class="spinner"></span>بدوّر…';
+  try {
+    const r = await api('/api/discover');
+    if (!r.ok) { showMsg(r.error || 'البحث فشل', true); return; }
+    const sel = $('#tvSelect');
+    sel.innerHTML = '';
+    if (!r.tvs.length) {
+      sel.innerHTML = '<option value="">مفيش شاشة باينة — اتأكد إنها شغالة وعلى نفس الواي فاي</option>';
+      showMsg('مفيش شاشة باينة على الشبكة', true);
+      return;
+    }
+    r.tvs.forEach(t => {
+      const o = document.createElement('option');
+      o.value = t.ip;
+      o.textContent = [t.brand, t.model || t.name, t.ip].filter(Boolean).join(' — ');
+      sel.appendChild(o);
+    });
+    showMsg('لقيت ' + r.tvs.length + ' شاشة — اختار شاشتك ودوس اتصل');
+  } catch (e) { showMsg('البحث فشل — جرّب تاني', true); }
+  finally { b.disabled = false; b.textContent = 'ابحث عن الشاشة'; }
+}
+
+async function connect() {
+  const ip = $('#tvSelect').value;
+  if (!ip) { showMsg('اختار الشاشة من القايمة الأول', true); return; }
+  const b = $('#btnConnect');
+  b.disabled = true; b.textContent = 'بتصل…';
+  try {
+    const r = await api('/api/connect', { ip });
+    if (!r.ok) { showMsg(r.error, true); return; }
+    showMsg('تمام — الشاشة اتسجلت: ' + (r.brand || ''));
+    loadStatus();
+  } finally { b.disabled = false; b.textContent = 'اتصل بالشاشة دي'; }
+}
+
+async function pair() {
+  const r = await api('/api/pair', {});
+  if (!r.ok) { showMsg(r.error, true); return; }
+  if (r.pairing) { showMsg(r.message || 'بص على الشاشة ودوس قبول'); loadStatus(); }
+  else showMsg('متصل');
+}
+
+async function sendKey(k) {
+  const r = await api('/api/key', { keys: [k] });
+  if (!r.ok) showMsg(r.error || 'الزرار موصلش', true);
+}
+
+async function loadApps() {
+  const r = await api('/api/apps');
+  const row = $('#appsRow');
+  if (!r.ok) { row.innerHTML = '<span class="muted">' + (r.error || 'التطبيقات مش متاحة') + '</span>'; return; }
+  row.innerHTML = '';
+  (r.apps || []).forEach(a => {
+    const b = document.createElement('button');
+    b.textContent = a.title || a.id;
+    b.onclick = async () => {
+      const x = await api('/api/launch', { appId: a.id });
+      showMsg(x.ok ? 'فتحت ' + (a.title || '') : (x.error || 'مفتحش'), !x.ok);
+    };
+    row.appendChild(b);
+  });
+  if (!r.apps || !r.apps.length) row.innerHTML = '<span class="muted">مفيش تطبيقات باينة</span>';
+}
+
+async function loadInputs() {
+  const r = await api('/api/inputs');
+  if (!r.ok || !r.inputs) { $('#inputsCard').classList.add('hidden'); return; }
+  $('#inputsCard').classList.remove('hidden');
+  const row = $('#inputsRow');
+  row.innerHTML = '';
+  r.inputs.forEach(d => {
+    const b = document.createElement('button');
+    b.textContent = (d.label || d.id) + (d.connected ? ' •' : '');
+    b.onclick = async () => {
+      const x = await api('/api/input', { inputId: d.id });
+      showMsg(x.ok ? 'اتنقلت للمدخل' : (x.error || 'متنقلش'), !x.ok);
+    };
+    row.appendChild(b);
+  });
+}
+
+let allChannels = [];
+async function loadChannels() {
+  const r = await api('/api/channels');
+  if (!r.ok || !r.channels) { $('#channelsCard').classList.add('hidden'); return; }
+  $('#channelsCard').classList.remove('hidden');
+  allChannels = r.channels;
+  renderChannels('');
+}
+function renderChannels(q) {
+  const list = $('#chanList');
+  const ql = (q || '').trim().toLowerCase();
+  const items = allChannels.filter(c => !ql || (c.channelName || '').toLowerCase().includes(ql)).slice(0, 60);
+  list.innerHTML = '';
+  if (!items.length) { list.innerHTML = '<p class="muted">مفيش قناة بالاسم ده</p>'; return; }
+  items.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'chan';
+    d.innerHTML = '<span class="num"></span><span class="nm"></span><span class="tp"></span>';
+    d.querySelector('.num').textContent = c.channelNumber || '';
+    d.querySelector('.nm').textContent = c.channelName || '';
+    d.querySelector('.tp').textContent = c.channelType || '';
+    d.onclick = async () => {
+      const x = await api('/api/open', { channelId: c.channelId });
+      if (x.ok) showChip('فتحت ' + (c.channelName || 'القناة'));
+      showMsg(x.ok ? 'فتحت ' + (c.channelName || '') : (x.error || 'مفتحتش'), !x.ok);
+    };
+    list.appendChild(d);
+  });
+}
+
+async function shot() {
+  const img = $('#shotImg');
+  img.style.opacity = '0';
+  img.onload = () => { img.style.opacity = '1'; };
+  img.onerror = () => { img.style.opacity = '1'; showMsg('اللقطة مش متاحة دلوقتي', true); };
+  img.src = '/api/shot?t=' + Date.now();
+}
+
+function setVolBubble(v, popIt) {
+  const b = $('#volBubble');
+  b.textContent = v;
+  b.style.left = (100 - v) + '%';
+  if (popIt) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+
+/* أي زرار يتداس يصغّر لحظة */
+document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) b.classList.add('tap'); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+  document.addEventListener(ev, () => $$('button.tap').forEach(b => b.classList.remove('tap'))));
+
+$$('[data-key]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.key;
+  if (k === 'CHUP') showChip('القناة اللي بعدها');
+  if (k === 'CHDOWN') showChip('القناة اللي قبلها');
+  sendKey(k);
+}));
+$('#volUp').addEventListener('click', async () => { const r = await api('/api/volup', {}); if (!r.ok) showMsg(r.error, true); });
+$('#volDown').addEventListener('click', async () => { const r = await api('/api/voldown', {}); if (!r.ok) showMsg(r.error, true); });
+$('#volSlider').addEventListener('input', e => setVolBubble(+e.target.value, true));
+$('#volSlider').addEventListener('change', async e => {
+  setVolBubble(+e.target.value, false);
+  const r = await api('/api/vol', { level: +e.target.value });
+  if (!r.ok) showMsg(r.error, true);
+});
+$('#btnDiscover').addEventListener('click', discover);
+$('#btnConnect').addEventListener('click', connect);
+$('#btnPair').addEventListener('click', pair);
+$('#btnShot').addEventListener('click', shot);
+$('#chanSearch').addEventListener('input', e => renderChannels(e.target.value));
+$('#btnToast').addEventListener('click', async () => {
+  const t = $('#toastText').value.trim();
+  if (!t) return;
+  const r = await api('/api/toast', { message: t });
+  showMsg(r.ok ? 'اتبعتت للشاشة' : (r.error || 'متبعتتش'), !r.ok);
+  if (r.ok) $('#toastText').value = '';
+});
+
+setVolBubble(20, false);
+loadStatus().then(() => { if (state.paired) { loadApps(); loadInputs(); loadChannels(); if (state.brand === 'LG') shot(); } });
+</script>
+</body>
+</html>
